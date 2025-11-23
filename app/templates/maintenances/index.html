@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Mantenimientos{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Mantenimientos</h1>
+    <a href="{{ url_for('maintenance.create') }}" class="btn btn-primary">➕ Nuevo Mantenimiento</a>
+</div>
+
+<div class="card">
+    {% if maintenances %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Dispositivo</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Técnico</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Estado</th>
+                    <th>Costo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for maintenance in maintenances %}
+                <tr>
+                    <td><strong>{{ maintenance.device.serial_number }}</strong></td>
+                    <td><span class="badge badge-info">{{ maintenance.maintenance_type }}</span></td>
+                    <td>{{ maintenance.description[:50] }}...</td>
+                    <td>{{ maintenance.technician_name or '-' }}</td>
+                    <td>{{ maintenance.start_date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ maintenance.end_date.strftime('%d/%m/%Y') if maintenance.end_date else '-' }}</td>
+                    <td>
+                        {% if maintenance.status == 'en_proceso' %}
+                        <span class="badge badge-warning">En Proceso</span>
+                        {% elif maintenance.status == 'completado' %}
+                        <span class="badge badge-success">Completado</span>
+                        {% elif maintenance.status == 'cancelado' %}
+                        <span class="badge badge-danger">Cancelado</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ maintenance.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>${{ "%.2f"|format(maintenance.cost) }}</td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('maintenance.edit', id=maintenance.id) }}"
+                            class="btn btn-sm btn-primary">Editar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay mantenimientos registrados.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle del Dispositivo{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Detalle del Dispositivo</h1>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{{ url_for('device.edit', id=device.id) }}" class="btn btn-primary">Editar</a>
+        <a href="{{ url_for('device.index') }}" class="btn btn-secondary">← Volver</a>
+    </div>
+</div>
+
+<!-- Device Information -->
+<div class="card">
+    <h2 class="card-header">Información del Dispositivo</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+        <div>
+            <p class="text-muted mb-1">Número de Serie</p>
+            <p><strong>{{ device.serial_number }}</strong></p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Tipo</p>
+            <p>{{ device.device_type.name }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Marca</p>
+            <p>{{ device.brand or '-' }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Modelo</p>
+            <p>{{ device.model or '-' }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Estado</p>
+            <p>
+                {% if device.status == 'disponible' %}
+                <span class="badge badge-success">Disponible</span>
+                {% elif device.status == 'asignado' %}
+                <span class="badge badge-info">Asignado</span>
+                {% elif device.status == 'en_mantenimiento' %}
+                <span class="badge badge-warning">En Mantenimiento</span>
+                {% elif device.status == 'dado_de_baja' %}
+                <span class="badge badge-danger">Dado de Baja</span>
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Usuario Asignado</p>
+            <p>{{ device.user.name if device.user else 'Sin asignar' }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Fecha de Compra</p>
+            <p>{{ device.purchase_date.strftime('%d/%m/%Y') if device.purchase_date else '-' }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Vencimiento de Garantía</p>
+            <p>{{ device.warranty_expiration.strftime('%d/%m/%Y') if device.warranty_expiration else '-' }}</p>
+        </div>
+    </div>
+    {% if device.notes %}
+    <div style="margin-top: 1.5rem;">
+        <p class="text-muted mb-1">Notas</p>
+        <p>{{ device.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Delivery History -->
+<div class="card">
+    <h2 class="card-header">Historial de Entregas</h2>
+    {% if device.deliveries.count() > 0 %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Entregado por</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in device.deliveries.order_by(Delivery.delivery_date.desc()).all() %}
+                <tr>
+                    <td>{{ delivery.delivery_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ delivery.recipient.name }}</td>
+                    <td>{{ delivery.deliverer.name }}</td>
+                    <td>{{ delivery.condition_notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay entregas registradas.</p>
+    {% endif %}
+</div>
+
+<!-- Reception History -->
+<div class="card">
+    <h2 class="card-header">Historial de Recepciones</h2>
+    {% if device.receptions.count() > 0 %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Devuelto por</th>
+                    <th>Recibido por</th>
+                    <th>Daño Reportado</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reception in device.receptions.order_by(Reception.reception_date.desc()).all() %}
+                <tr>
+                    <td>{{ reception.reception_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ reception.returner.name }}</td>
+                    <td>{{ reception.receiver.name }}</td>
+                    <td>
+                        {% if reception.damage_reported %}
+                        <span class="badge badge-danger">Sí</span>
+                        {% else %}
+                        <span class="badge badge-success">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ reception.condition_notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay recepciones registradas.</p>
+    {% endif %}
+</div>
+
+<!-- Maintenance History -->
+<div class="card">
+    <h2 class="card-header">Historial de Mantenimientos</h2>
+    {% if device.maintenances.count() > 0 %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Técnico</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Estado</th>
+                    <th>Costo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for maintenance in device.maintenances.order_by(Maintenance.start_date.desc()).all() %}
+                <tr>
+                    <td><span class="badge badge-info">{{ maintenance.maintenance_type }}</span></td>
+                    <td>{{ maintenance.description }}</td>
+                    <td>{{ maintenance.technician_name or '-' }}</td>
+                    <td>{{ maintenance.start_date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ maintenance.end_date.strftime('%d/%m/%Y') if maintenance.end_date else '-' }}</td>
+                    <td>
+                        {% if maintenance.status == 'en_proceso' %}
+                        <span class="badge badge-warning">En Proceso</span>
+                        {% elif maintenance.status == 'completado' %}
+                        <span class="badge badge-success">Completado</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ maintenance.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>${{ "%.2f"|format(maintenance.cost) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay mantenimientos registrados.</p>
+    {% endif %}
+</div>
+{% endblock %}

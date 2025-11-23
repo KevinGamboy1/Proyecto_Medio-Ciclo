@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Factura{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Factura {{ invoice.invoice_number }}</h1>
+    <a href="{{ url_for('invoice.index') }}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<!-- Invoice Information -->
+<div class="card">
+    <h2 class="card-header">Información de la Factura</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+        <div>
+            <p class="text-muted mb-1">Número de Factura</p>
+            <p><strong>{{ invoice.invoice_number }}</strong></p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Estado</p>
+            <p>
+                {% if invoice.status == 'pendiente' %}
+                <span class="badge badge-warning">Pendiente</span>
+                {% elif invoice.status == 'pagada' %}
+                <span class="badge badge-success">Pagada</span>
+                {% elif invoice.status == 'vencida' %}
+                <span class="badge badge-danger">Vencida</span>
+                {% elif invoice.status == 'cancelada' %}
+                <span class="badge badge-secondary">Cancelada</span>
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Usuario</p>
+            <p>{{ invoice.user.name }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Mantenimiento</p>
+            <p>{{ invoice.maintenance.device.serial_number if invoice.maintenance else 'N/A' }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Fecha de Factura</p>
+            <p>{{ invoice.invoice_date.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <div>
+            <p class="text-muted mb-1">Fecha de Vencimiento</p>
+            <p>{{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else '-' }}</p>
+        </div>
+    </div>
+    {% if invoice.description %}
+    <div style="margin-top: 1.5rem;">
+        <p class="text-muted mb-1">Descripción</p>
+        <p>{{ invoice.description }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Amounts -->
+<div class="card">
+    <h2 class="card-header">Montos</h2>
+    <div style="max-width: 400px;">
+        <div
+            style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+            <span>Subtotal:</span>
+            <strong>${{ "%.2f"|format(invoice.subtotal) }}</strong>
+        </div>
+        <div
+            style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+            <span>Impuestos:</span>
+            <strong>${{ "%.2f"|format(invoice.tax) }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; font-size: 1.25rem;">
+            <span><strong>Total:</strong></span>
+            <strong style="color: var(--primary-color);">${{ "%.2f"|format(invoice.total) }}</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Payment History -->
+<div class="card">
+    <div class="header-flex mb-2">
+        <h2 class="card-header mb-0">Historial de Pagos</h2>
+        {% if invoice.status != 'pagada' and invoice.status != 'cancelada' %}
+        <a href="{{ url_for('payment.create', invoice_id=invoice.id) }}" class="btn btn-sm btn-primary">Registrar
+            Pago</a>
+        {% endif %}
+    </div>
+
+    {% if invoice.payments.count() > 0 %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Monto</th>
+                    <th>Método</th>
+                    <th>Referencia</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in invoice.payments.all() %}
+                <tr>
+                    <td>{{ payment.payment_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td><strong>${{ "%.2f"|format(payment.amount) }}</strong></td>
+                    <td><span class="badge badge-info">{{ payment.payment_method }}</span></td>
+                    <td>{{ payment.transaction_reference or '-' }}</td>
+                    <td>{{ payment.notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% set total_paid = invoice.payments.with_entities(db.func.sum(Payment.amount)).scalar() or 0 %}
+    <div style="margin-top: 1rem; padding: 1rem; background-color: var(--bg-color); border-radius: 0.5rem;">
+        <div style="display: flex; justify-content: space-between;">
+            <span>Total Pagado:</span>
+            <strong>${{ "%.2f"|format(total_paid) }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+            <span>Saldo Pendiente:</span>
+            <strong
+                style="color: {% if invoice.total - total_paid > 0 %}var(--danger-color){% else %}var(--success-color){% endif %};">
+                ${{ "%.2f"|format(invoice.total - total_paid) }}
+            </strong>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay pagos registrados.</p>
+    {% endif %}
+</div>
+{% endblock %}

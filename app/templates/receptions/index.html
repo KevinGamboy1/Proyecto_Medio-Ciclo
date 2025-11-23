@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Recepciones{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Recepciones de Dispositivos</h1>
+    <a href="{{ url_for('reception.create') }}" class="btn btn-primary">➕ Registrar Recepción</a>
+</div>
+
+<div class="card">
+    {% if receptions %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Dispositivo</th>
+                    <th>Devuelto por</th>
+                    <th>Recibido por</th>
+                    <th>Daño</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reception in receptions %}
+                <tr>
+                    <td>{{ reception.reception_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td><strong>{{ reception.device.serial_number }}</strong> - {{ reception.device.brand }} {{
+                        reception.device.model }}</td>
+                    <td>{{ reception.returner.name }}</td>
+                    <td>{{ reception.receiver.name }}</td>
+                    <td>
+                        {% if reception.damage_reported %}
+                        <span class="badge badge-danger">Sí</span>
+                        {% else %}
+                        <span class="badge badge-success">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ reception.condition_notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay recepciones registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Dispositivos{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Dispositivos</h1>
+    <a href="{{ url_for('device.create') }}" class="btn btn-primary">➕ Registrar Dispositivo</a>
+</div>
+
+<div class="card">
+    {% if devices %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Número de Serie</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Tipo</th>
+                    <th>Usuario Asignado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices %}
+                <tr>
+                    <td><strong>{{ device.serial_number }}</strong></td>
+                    <td>{{ device.brand }}</td>
+                    <td>{{ device.model }}</td>
+                    <td>{{ device.device_type.name }}</td>
+                    <td>{{ device.user.name if device.user else '-' }}</td>
+                    <td>
+                        {% if device.status == 'disponible' %}
+                        <span class="badge badge-success">Disponible</span>
+                        {% elif device.status == 'asignado' %}
+                        <span class="badge badge-info">Asignado</span>
+                        {% elif device.status == 'en_mantenimiento' %}
+                        <span class="badge badge-warning">En Mantenimiento</span>
+                        {% elif device.status == 'dado_de_baja' %}
+                        <span class="badge badge-danger">Dado de Baja</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ device.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('device.detail', id=device.id) }}" class="btn btn-sm btn-secondary">Ver</a>
+                        <a href="{{ url_for('device.edit', id=device.id) }}" class="btn btn-sm btn-primary">Editar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay dispositivos registrados.</p>
+    {% endif %}
+</div>
+{% endblock %}

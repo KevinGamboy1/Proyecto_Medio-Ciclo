@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Factura{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Nueva Factura</h1>
+    <a href="{{ url_for('invoice.index') }}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('invoice.create') }}" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <div class="form-group">
+                <label for="invoice_number">Número de Factura *</label>
+                <input type="text" id="invoice_number" name="invoice_number" required placeholder="Ej: INV-001">
+            </div>
+
+            <div class="form-group">
+                <label for="user_id">Usuario *</label>
+                <select id="user_id" name="user_id" required>
+                    <option value="">Seleccionar usuario...</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.name }} - {{ user.department }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="maintenance_id">Mantenimiento (Opcional)</label>
+                <select id="maintenance_id" name="maintenance_id">
+                    <option value="">Sin mantenimiento asociado</option>
+                    {% for maintenance in maintenances %}
+                    <option value="{{ maintenance.id }}">
+                        {{ maintenance.device.serial_number }} - {{ maintenance.maintenance_type }} ({{
+                        maintenance.start_date.strftime('%d/%m/%Y') }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="invoice_date">Fecha de Factura</label>
+                <input type="datetime-local" id="invoice_date" name="invoice_date">
+            </div>
+
+            <div class="form-group">
+                <label for="due_date">Fecha de Vencimiento</label>
+                <input type="datetime-local" id="due_date" name="due_date">
+            </div>
+
+            <div class="form-group">
+                <label for="subtotal">Subtotal *</label>
+                <input type="number" id="subtotal" name="subtotal" step="0.01" min="0" required placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="tax">Impuestos</label>
+                <input type="number" id="tax" name="tax" step="0.01" min="0" value="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="total">Total *</label>
+                <input type="number" id="total" name="total" step="0.01" min="0" required placeholder="0.00" readonly>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Descripción</label>
+            <textarea id="description" name="description" placeholder="Descripción de la factura"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Crear Factura</button>
+            <a href="{{ url_for('invoice.index') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Auto-calculate total
+    const subtotalInput = document.getElementById('subtotal');
+    const taxInput = document.getElementById('tax');
+    const totalInput = document.getElementById('total');
+
+    function calculateTotal() {
+        const subtotal = parseFloat(subtotalInput.value) || 0;
+        const tax = parseFloat(taxInput.value) || 0;
+        totalInput.value = (subtotal + tax).toFixed(2);
+    }
+
+    subtotalInput.addEventListener('input', calculateTotal);
+    taxInput.addEventListener('input', calculateTotal);
+</script>
+{% endblock %}

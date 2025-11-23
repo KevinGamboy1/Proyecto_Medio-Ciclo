@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Entregas{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Entregas de Dispositivos</h1>
+    <a href="{{ url_for('delivery.create') }}" class="btn btn-primary">➕ Registrar Entrega</a>
+</div>
+
+<div class="card">
+    {% if deliveries %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Dispositivo</th>
+                    <th>Usuario</th>
+                    <th>Entregado por</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in deliveries %}
+                <tr>
+                    <td>{{ delivery.delivery_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td><strong>{{ delivery.device.serial_number }}</strong> - {{ delivery.device.brand }} {{
+                        delivery.device.model }}</td>
+                    <td>{{ delivery.recipient.name }}</td>
+                    <td>{{ delivery.deliverer.name }}</td>
+                    <td>{{ delivery.condition_notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay entregas registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

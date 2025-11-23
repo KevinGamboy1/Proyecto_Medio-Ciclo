@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Facturas{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Facturas</h1>
+    <a href="{{ url_for('invoice.create') }}" class="btn btn-primary">➕ Nueva Factura</a>
+</div>
+
+<div class="card">
+    {% if invoices %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Usuario</th>
+                    <th>Fecha</th>
+                    <th>Vencimiento</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                    <td>{{ invoice.user.name }}</td>
+                    <td>{{ invoice.invoice_date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else '-' }}</td>
+                    <td><strong>${{ "%.2f"|format(invoice.total) }}</strong></td>
+                    <td>
+                        {% if invoice.status == 'pendiente' %}
+                        <span class="badge badge-warning">Pendiente</span>
+                        {% elif invoice.status == 'pagada' %}
+                        <span class="badge badge-success">Pagada</span>
+                        {% elif invoice.status == 'vencida' %}
+                        <span class="badge badge-danger">Vencida</span>
+                        {% elif invoice.status == 'cancelada' %}
+                        <span class="badge badge-secondary">Cancelada</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ invoice.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('invoice.detail', id=invoice.id) }}"
+                            class="btn btn-sm btn-secondary">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay facturas registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

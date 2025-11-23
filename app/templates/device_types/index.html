@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Tipos de Dispositivos{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Tipos de Dispositivos</h1>
+    <a href="{{ url_for('device_type.create') }}" class="btn btn-primary">➕ Nuevo Tipo</a>
+</div>
+
+<div class="card">
+    {% if device_types %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Dispositivos</th>
+                    <th>Fecha Creación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device_type in device_types %}
+                <tr>
+                    <td>{{ device_type.id }}</td>
+                    <td><strong>{{ device_type.name }}</strong></td>
+                    <td>{{ device_type.description or '-' }}</td>
+                    <td><span class="badge badge-info">{{ device_type.devices.count() }}</span></td>
+                    <td>{{ device_type.created_at.strftime('%d/%m/%Y') }}</td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('device_type.edit', id=device_type.id) }}"
+                            class="btn btn-sm btn-primary">Editar</a>
+                        <form action="{{ url_for('device_type.delete', id=device_type.id) }}" method="POST"
+                            style="display: inline;" onsubmit="return confirm('¿Estás seguro de eliminar este tipo?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No hay tipos de dispositivos registrados.</p>
+    {% endif %}
+</div>
+{% endblock %}

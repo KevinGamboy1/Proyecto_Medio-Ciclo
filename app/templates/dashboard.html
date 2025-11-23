@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h1 style="text-align: center; margin-bottom: 2rem;">Dashboard</h1>
+
+    <!-- Statistics Cards -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <!-- Total Dispositivos -->
+        <div class="stats-card"
+            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 1.5rem; border-radius: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3
+                    style="color: rgba(255,255,255,0.9); font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Total</h3>
+                <p style="color: white; font-size: 1.75rem; font-weight: 700; margin: 0;">{{ stats.total_devices }}</p>
+            </div>
+            <div style="font-size: 2rem; opacity: 0.8;">📱</div>
+        </div>
+
+        <!-- Disponibles -->
+        <div class="stats-card"
+            style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 1rem 1.5rem; border-radius: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3
+                    style="color: rgba(255,255,255,0.9); font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Disponibles</h3>
+                <p style="color: white; font-size: 1.75rem; font-weight: 700; margin: 0;">{{ stats.available_devices }}
+                </p>
+            </div>
+            <div style="font-size: 2rem; opacity: 0.8;">✅</div>
+        </div>
+
+        <!-- Asignados -->
+        <div class="stats-card"
+            style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 1rem 1.5rem; border-radius: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3
+                    style="color: rgba(255,255,255,0.9); font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Asignados</h3>
+                <p style="color: white; font-size: 1.75rem; font-weight: 700; margin: 0;">{{ stats.assigned_devices }}
+                </p>
+            </div>
+            <div style="font-size: 2rem; opacity: 0.8;">👤</div>
+        </div>
+
+        <!-- En Mantenimiento -->
+        <div class="stats-card"
+            style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 1rem 1.5rem; border-radius: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3
+                    style="color: rgba(255,255,255,0.9); font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Mantenimiento</h3>
+                <p style="color: white; font-size: 1.75rem; font-weight: 700; margin: 0;">{{ stats.maintenance_devices
+                    }}</p>
+            </div>
+            <div style="font-size: 2rem; opacity: 0.8;">🔧</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-header">Acciones Rápidas</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{{ url_for('device.create') }}" class="btn btn-primary">➕ Registrar Dispositivo</a>
+            <a href="{{ url_for('delivery.create') }}" class="btn btn-success">📦 Nueva Entrega</a>
+            <a href="{{ url_for('reception.create') }}" class="btn btn-info">📥 Nueva Recepción</a>
+            <a href="{{ url_for('maintenance.create') }}" class="btn btn-warning">🔧 Nuevo Mantenimiento</a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+        <!-- Recent Deliveries -->
+        <div class="card">
+            <h2 class="card-header">Últimas Entregas</h2>
+            {% if recent_deliveries %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Dispositivo</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for delivery in recent_deliveries %}
+                        <tr>
+                            <td>{{ delivery.delivery_date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ delivery.device.serial_number }}</td>
+                            <td>{{ delivery.recipient.name }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No hay entregas recientes.</p>
+            {% endif %}
+        </div>
+
+        <!-- Active Maintenances -->
+        <div class="card">
+            <h2 class="card-header">Mantenimientos Activos</h2>
+            {% if recent_maintenances %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dispositivo</th>
+                            <th>Tipo</th>
+                            <th>Inicio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for maintenance in recent_maintenances %}
+                        <tr>
+                            <td>{{ maintenance.device.serial_number }}</td>
+                            <td><span class="badge badge-warning">{{ maintenance.maintenance_type }}</span></td>
+                            <td>{{ maintenance.start_date.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No hay mantenimientos activos.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

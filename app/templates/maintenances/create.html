@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Mantenimiento{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Registrar Nuevo Mantenimiento</h1>
+    <a href="{{ url_for('maintenance.index') }}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('maintenance.create') }}" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <div class="form-group">
+                <label for="device_id">Dispositivo *</label>
+                <select id="device_id" name="device_id" required>
+                    <option value="">Seleccionar dispositivo...</option>
+                    {% for device in devices %}
+                    <option value="{{ device.id }}">{{ device.serial_number }} - {{ device.brand }} {{ device.model }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="maintenance_type">Tipo de Mantenimiento *</label>
+                <select id="maintenance_type" name="maintenance_type" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="preventivo">Preventivo</option>
+                    <option value="correctivo">Correctivo</option>
+                    <option value="garantia">Garantía</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="technician_name">Nombre del Técnico</label>
+                <input type="text" id="technician_name" name="technician_name"
+                    placeholder="Nombre del técnico responsable">
+            </div>
+
+            <div class="form-group">
+                <label for="cost">Costo</label>
+                <input type="number" id="cost" name="cost" step="0.01" min="0" value="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="start_date">Fecha de Inicio</label>
+                <input type="datetime-local" id="start_date" name="start_date">
+            </div>
+
+            <div class="form-group">
+                <label for="status">Estado</label>
+                <select id="status" name="status">
+                    <option value="en_proceso" selected>En Proceso</option>
+                    <option value="completado">Completado</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Descripción *</label>
+            <textarea id="description" name="description" required
+                placeholder="Describe el mantenimiento a realizar"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="parts_replaced">Partes Reemplazadas</label>
+            <textarea id="parts_replaced" name="parts_replaced" placeholder="Lista de partes reemplazadas"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notas Adicionales</label>
+            <textarea id="notes" name="notes" placeholder="Notas adicionales sobre el mantenimiento"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Registrar Mantenimiento</button>
+            <a href="{{ url_for('maintenance.index') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

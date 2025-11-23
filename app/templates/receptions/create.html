@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Recepción{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Registrar Recepción de Dispositivo</h1>
+    <a href="{{ url_for('reception.index') }}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('reception.create') }}" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <div class="form-group">
+                <label for="device_id">Dispositivo *</label>
+                <select id="device_id" name="device_id" required>
+                    <option value="">Seleccionar dispositivo...</option>
+                    {% for device in devices %}
+                    <option value="{{ device.id }}">{{ device.serial_number }} - {{ device.brand }} {{ device.model }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="user_id">Devuelto por *</label>
+                <select id="user_id" name="user_id" required>
+                    <option value="">Seleccionar usuario...</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.name }} - {{ user.department }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="received_by">Recibido por *</label>
+                <select id="received_by" name="received_by" required>
+                    <option value="">Seleccionar usuario...</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reception_date">Fecha de Recepción</label>
+                <input type="datetime-local" id="reception_date" name="reception_date">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="damage_reported">
+                <input type="checkbox" id="damage_reported" name="damage_reported" value="1"
+                    style="width: auto; margin-right: 0.5rem;">
+                ¿Se reportó algún daño?
+            </label>
+        </div>
+
+        <div class="form-group" id="damage_description_group" style="display: none;">
+            <label for="damage_description">Descripción del Daño</label>
+            <textarea id="damage_description" name="damage_description"
+                placeholder="Describe el daño reportado"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="condition_notes">Notas sobre el Estado del Dispositivo</label>
+            <textarea id="condition_notes" name="condition_notes"
+                placeholder="Describe el estado del dispositivo al momento de la recepción"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Registrar Recepción</button>
+            <a href="{{ url_for('reception.index') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('damage_reported').addEventListener('change', function () {
+        const damageGroup = document.getElementById('damage_description_group');
+        damageGroup.style.display = this.checked ? 'block' : 'none';
+    });
+</script>
+{% endblock %}
